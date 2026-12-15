@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#05080d" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+  <meta id="theme-color-meta" name="theme-color" content="#0A0A0A">
 
   <title>Saurabh Bobade — Computational Biology &amp; HPC Systems</title>
   <meta name="description" content="Portfolio of Saurabh Bobade, Project Engineer at C-DAC Pune. Reproducible Nextflow DSL2 pipelines, adaptive molecular dynamics, clinical genomics, containers, and HPC cloud workflows.">
@@ -33,16 +32,21 @@
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Anti-FOUC Theme Bootstrap -->
+  <!-- Anti-FOUC Theme Bootstrap (follows saved preference or OS setting) -->
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem("sb-theme") || localStorage.getItem("theme");
-        var t = (saved === "light" || saved === "dark") ? saved : "dark";
-        document.documentElement.setAttribute("data-theme", t);
-        document.documentElement.style.colorScheme = t;
+        var saved = localStorage.getItem("sb-theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var t = (saved === "light" || saved === "dark") ? saved : (prefersLight ? "light" : "dark");
+        var doc = document.documentElement;
+        doc.classList.add("no-theme-transition");
+        doc.setAttribute("data-theme", t);
+        doc.style.colorScheme = t;
+        var meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", t === "light" ? "#F7F7F7" : "#0A0A0A");
       } catch (e) {}
     })();
   </script>
@@ -56,7 +60,7 @@
     "@type": "Person",
     "name": "Saurabh Bobade",
     "url": "https://datguysaurabh.github.io/",
-    "image": "https://datguysaurabh.github.io/photo.jpg",
+    "image": "https://datguysaurabh.github.io/profile_photo.jpg",
     "email": "mailto:saurabhbobade3@gmail.com",
     "jobTitle": "Project Engineer",
     "worksFor": {
@@ -128,8 +132,22 @@
           <kbd>⌘K</kbd>
         </button>
 
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
-          <span id="theme-label">light</span>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Toggle Noir / Paper White theme" aria-pressed="false">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"/>
+            <line x1="12" y1="2" x2="12" y2="4.5"/>
+            <line x1="12" y1="19.5" x2="12" y2="22"/>
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/>
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/>
+            <line x1="2" y1="12" x2="4.5" y2="12"/>
+            <line x1="19.5" y1="12" x2="22" y2="12"/>
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/>
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/>
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="theme-label" class="theme-label">Noir</span>
         </button>
 
         <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav">
@@ -141,7 +159,7 @@
 
   <main id="main">
     <!-- HERO SECTION -->
-    <section class="hero" id="top" data-mood="hero">
+    <section class="hero" id="top">
       <div class="hero-art-bg" aria-hidden="true">
         <img src="assets/og-cover.jpg" alt="" width="1344" height="756" decoding="async" fetchpriority="high">
       </div>
@@ -191,16 +209,35 @@
 
         <figure class="hero-stage-card reveal-hero" style="--d:.18s">
           <div class="stage-hud-top mono">
-            <span>HELIX // CLUSTER BRIDGE</span>
-            <span id="hero-bp-readout">HOVER BASE PAIR · DRAG TO ROTATE</span>
+            <span id="hero-stage-title">HELIX // CLUSTER BRIDGE</span>
+            <span id="hero-bp-readout">HOVER BASE PAIR OR NODE · CLICK TO PIN</span>
           </div>
-          <canvas id="hero-canvas" role="img" aria-label="Interactive 3D DNA double helix feeding data packets into an HPC compute cluster. Drag to rotate or hover a base pair."></canvas>
+          <canvas id="hero-canvas" role="img" aria-label="Interactive 3D DNA double helix feeding labeled bioinformatics packets into named SLURM HPC compute racks. Drag to rotate, click base pairs to inspect, or switch rotation presets."></canvas>
           <div class="stage-hud-bottom">
-            <figcaption class="mono">Drag to rotate 3D helix · hover nucleotides</figcaption>
-            <div class="stage-controls" role="group" aria-label="Hero visualization controls">
-              <button class="chip-btn is-active" type="button" data-hero-mode="bridge">Bridge</button>
-              <button class="chip-btn" type="button" data-hero-mode="helix">Helix</button>
-              <button class="chip-btn" type="button" id="hero-pause" aria-pressed="false">Pause</button>
+            <div class="stage-control-row">
+              <div class="stage-controls" role="group" aria-label="View mode">
+                <button class="chip-btn is-active" type="button" data-hero-mode="bridge">Bridge</button>
+                <button class="chip-btn" type="button" data-hero-mode="helix">DNA 3D</button>
+                <button class="chip-btn" type="button" data-hero-mode="cluster">Cluster</button>
+              </div>
+              <div class="stage-controls" role="group" aria-label="Sequence payload">
+                <button class="chip-btn is-active" type="button" data-seq-mode="dna">DNA · BRCA1</button>
+                <button class="chip-btn" type="button" data-seq-mode="rna">RNA · TP53</button>
+                <button class="chip-btn" type="button" data-seq-mode="mag">MAG · MMIP</button>
+              </div>
+              <button class="chip-btn chip-btn-accent" type="button" id="hero-snv-btn">Inject SNV</button>
+            </div>
+            <div class="stage-control-row stage-rotation-row">
+              <div class="stage-controls" role="group" aria-label="Named rotation views">
+                <span class="rot-prefix mono" aria-hidden="true">ROTATE:</span>
+                <button class="chip-btn is-active" type="button" data-rot-mode="spin">Helical Spin</button>
+                <button class="chip-btn" type="button" data-rot-mode="tilted">Tilted 3D</button>
+                <button class="chip-btn" type="button" data-rot-mode="axial">Axial Wheel</button>
+                <button class="chip-btn" type="button" data-rot-mode="reverse">Reverse</button>
+                <button class="chip-btn" type="button" id="hero-pause" aria-pressed="false">Pause</button>
+                <button class="chip-btn" type="button" id="hero-reset">Reset</button>
+              </div>
+              <figcaption class="mono rot-telemetry" id="hero-rot-readout">HELICAL SPIN · YAW 000° · PITCH +00°</figcaption>
             </div>
           </div>
         </figure>
@@ -211,26 +248,26 @@
         <dl class="proof-strip">
           <div class="proof-item">
             <dt class="mono">Organisations</dt>
-            <dd><strong class="serif-num">04</strong><span>C-DAC Pune · PDxNucleus · IIIT-H · Genespectrum</span></dd>
+            <dd><strong class="display-num">04</strong><span>C-DAC Pune · PDxNucleus · IIIT-H · Genespectrum</span></dd>
           </div>
           <div class="proof-item">
             <dt class="mono">Production Systems</dt>
-            <dd><strong class="serif-num">09</strong><span>Nextflow DSL2, Adaptive MD, Plotly &amp; NIOT portals</span></dd>
+            <dd><strong class="display-num">09</strong><span>Nextflow DSL2, Adaptive MD, Plotly &amp; MMIP portals</span></dd>
           </div>
           <div class="proof-item">
             <dt class="mono">Teaching &amp; Outreach</dt>
-            <dd><strong class="serif-num">05</strong><span>National bioinformatics workshops &amp; ICE Cloud labs</span></dd>
+            <dd><strong class="display-num">05</strong><span>National bioinformatics workshops &amp; ICE Cloud labs</span></dd>
           </div>
           <div class="proof-item">
             <dt class="mono">Technical Stack</dt>
-            <dd><strong class="serif-num">60+</strong><span>Genomics, MD, container &amp; SLURM infrastructure tools</span></dd>
+            <dd><strong class="display-num">60+</strong><span>Genomics, MD, container &amp; SLURM infrastructure tools</span></dd>
           </div>
         </dl>
       </div>
     </section>
 
     <!-- SCROLL-SCRUBBED CINEMATIC ODYSSEY -->
-    <section class="story-section" id="story" data-mood="story">
+    <section class="story-section" id="story">
       <div class="wrap">
         <div class="section-head">
           <p class="eyebrow mono">01 · Computational Architecture</p>
@@ -272,7 +309,7 @@
               <h3>Production Orchestration &amp; Telemetry</h3>
               <p>Deployed on C-DAC’s ICE Cloud and supporting NIOT Chennai’s Marine Microbial Information Portal with automated DAG provenance, trace monitoring, and SLURM resource scheduling.</p>
               <div class="step-tags">
-                <span class="chip">ICE Cloud</span><span class="chip">SLURM</span><span class="chip">NIOT Portal</span><span class="chip">DAG Trace</span>
+                <span class="chip">ICE Cloud</span><span class="chip">SLURM</span><span class="chip">MMIP Portal</span><span class="chip">DAG Trace</span>
               </div>
             </article>
           </div>
@@ -300,7 +337,7 @@
     </section>
 
     <!-- FEATURED WORK: BENTO CASE STUDIES -->
-    <section class="projects-section" id="projects" data-mood="projects">
+    <section class="projects-section" id="projects">
       <div class="wrap">
         <div class="section-head-split">
           <div>
@@ -350,7 +387,7 @@
     </section>
 
     <!-- ABOUT SECTION -->
-    <section class="about-section" id="about" data-mood="about">
+    <section class="about-section" id="about">
       <div class="wrap about-grid">
         <div class="portrait-col">
           <figure class="portrait-frame" id="portrait-tilt">
@@ -358,7 +395,7 @@
             <span class="corner tr" aria-hidden="true"></span>
             <span class="corner bl" aria-hidden="true"></span>
             <span class="corner br" aria-hidden="true"></span>
-            <img src="photo.jpg" alt="Portrait of Saurabh Bobade, Bioinformatics Engineer" width="520" height="650" loading="lazy" decoding="async" onerror="this.closest('.portrait-frame').style.display='none'">
+            <img src="profile_photo.jpg" alt="Portrait of Saurabh Bobade, Bioinformatics Engineer" width="520" height="650" loading="lazy" decoding="async" onerror="this.closest('.portrait-frame').style.display='none'">
             <figcaption class="portrait-meta mono">
               <span>SAURABH S. BOBADE</span>
               <span>18.52° N, 73.85° E · PUNE</span>
@@ -411,7 +448,7 @@
     </section>
 
     <!-- EXPERIENCE TIMELINE -->
-    <section class="exp-section" id="experience" data-mood="experience">
+    <section class="exp-section" id="experience">
       <div class="wrap exp-layout">
         <div class="exp-aside">
           <p class="eyebrow mono">04 · Career Timeline</p>
@@ -485,7 +522,7 @@
     </section>
 
     <!-- SKILLS & INTERACTIVE TOOL MATRIX -->
-    <section class="skills-section" id="skills" data-mood="skills">
+    <section class="skills-section" id="skills">
       <div class="wrap">
         <div class="section-head-split">
           <div>
@@ -513,7 +550,7 @@
     </section>
 
     <!-- EDUCATION, COURSES & TEACHING -->
-    <section class="credentials-section" id="education" data-mood="credentials">
+    <section class="credentials-section" id="education">
       <div class="wrap two-col">
         <div class="cred-col">
           <p class="eyebrow mono">06 · Foundations</p>
@@ -612,7 +649,7 @@
     </section>
 
     <!-- CONTACT FINALE -->
-    <section class="contact-section" id="contact" data-mood="contact">
+    <section class="contact-section" id="contact">
       <div class="wrap contact-grid">
         <div class="contact-main">
           <p class="eyebrow mono">08 · Collaboration &amp; Inquiries</p>

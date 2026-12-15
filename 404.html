@@ -4,34 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
+  <meta id="theme-color-meta" name="theme-color" content="#0A0A0A">
   <title>404 — Route Not Found | Saurabh Bobade</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
-        var t = localStorage.getItem("sb-theme") || localStorage.getItem("theme");
-        if (t === "light" || t === "dark") {
-          document.documentElement.setAttribute("data-theme", t);
-          document.documentElement.style.colorScheme = t;
-        }
+        var saved = localStorage.getItem("sb-theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var t = (saved === "light" || saved === "dark") ? saved : (prefersLight ? "light" : "dark");
+        var doc = document.documentElement;
+        doc.classList.add("no-theme-transition");
+        doc.setAttribute("data-theme", t);
+        doc.style.colorScheme = t;
+        var meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", t === "light" ? "#F7F7F7" : "#0A0A0A");
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
     <div class="ambient-glow ambient-glow-a"></div>
-    <div class="ambient-glow ambient-glow-b"></div>
     <div class="ambient-grain"></div>
   </div>
   <main class="wrap" style="min-height:100svh;display:grid;place-items:center;padding-block:64px">
     <div style="max-width:600px">
       <p class="eyebrow mono">ERROR 404 · PATH NOT RESOLVED</p>
-      <h1 style="font-size:clamp(44px,7vw,78px);line-height:0.98;margin-bottom:18px">
+      <h1 style="font-size:clamp(40px,6vw,68px);line-height:1.02;margin-bottom:18px">
         This sequence did not <em>align.</em>
       </h1>
       <p class="sub" style="margin-bottom:28px">
@@ -43,5 +47,10 @@
       </div>
     </div>
   </main>
+  <script>
+    requestAnimationFrame(function () {
+      document.documentElement.classList.remove("no-theme-transition");
+    });
+  </script>
 </body>
 </html>

@@ -32,7 +32,6 @@
       span: 7,
       art: "dna",
       k: "From raw sequencing reads to clinically annotated variants, reproducibly.",
-      c: "#22d3ee",
       t: "flow",
       n: ["FastQC", ["fastp", "Trim Galore"], "BWA", "SAMtools", "GATK", "bcftools", ["VEP", "SnpEff"]],
       nodeDocs: {
@@ -60,7 +59,6 @@
       span: 5,
       art: "md",
       k: "Iterative molecular simulation loops that decide where to sample next.",
-      c: "#2dd4bf",
       t: "cycle",
       n: ["Parallel simulations", "Trajectory preprocessing", "Trajectory aggregation", "Dimensionality reduction", "New simulation seeds"],
       nodeDocs: {
@@ -84,7 +82,6 @@
       span: 4,
       art: "rna",
       k: "Consistent transcript quantification from raw reads to statistical contrast.",
-      c: "#38bdf8",
       t: "flow",
       n: ["Read QC", "Preprocessing", "STAR", "featureCounts", "DESeq2"],
       nodeDocs: {
@@ -108,7 +105,6 @@
       span: 4,
       art: "meta",
       k: "De novo assembly, genome binning, and quality control for complex microbiomes.",
-      c: "#60a5fa",
       t: "flow",
       n: ["Reads", "Processing", "Assembly", "Binning", "Quality check", "Downstream"],
       nodeDocs: {
@@ -133,7 +129,6 @@
       span: 4,
       art: "prot",
       k: "Automated, reproducible protein structure prediction on GPU/HPC.",
-      c: "#5eead4",
       t: "wave",
       n: ["Sequence", "Structure prediction", "Protein analysis"],
       nodeDocs: {
@@ -155,7 +150,6 @@
       span: 6,
       art: "viz",
       k: "Dynamic interactive exploration and ACMG/AMP interpretation of genomic variants.",
-      c: "#60a5fa",
       t: "flow",
       n: ["Annotated VCFs", "Plotly views", "Clinical triage"],
       nodeDocs: {
@@ -177,7 +171,6 @@
       span: 6,
       art: "sea",
       k: "Adapting and deploying three microbial analysis pipelines into production.",
-      c: "#38bdf8",
       t: "flow",
       n: [["Microbial pipeline 1", "Microbial pipeline 2", "Microbial pipeline 3"], "NIOT Portal"],
       nodeDocs: {
@@ -200,7 +193,6 @@
       span: 5,
       art: "amp",
       k: "Automated 16S/ITS read QC, classification, and taxonomic profiling.",
-      c: "#22d3ee",
       t: "flow",
       n: ["Reads", "Read QC", "Preprocessing", "Taxonomic classification", "Community profiling"],
       nodeDocs: {
@@ -224,7 +216,6 @@
       span: 7,
       art: "bed",
       k: "Purpose-built internal utility accelerating routine BED/genomic interval operations.",
-      c: "#2dd4bf",
       t: "flow",
       n: ["Genomic intervals", "Bedify engine", "Validated BED output"],
       nodeDocs: {
@@ -322,24 +313,39 @@
   }
 
   /* --------------------------------------------------------------------------
-   * THEME PALETTE & TOGGLE
+   * THEME PALETTE, SYSTEM SYNC & TOGGLE
    * ------------------------------------------------------------------------*/
+  var THEME_KEY = "sb-theme";
   var themeBtn = $("#theme-toggle");
   var themeLabel = $("#theme-label");
+  var themeColorMeta = $("#theme-color-meta");
+  var colorQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   var themeCols = {};
+
+  function getSavedTheme() {
+    try {
+      var saved = localStorage.getItem(THEME_KEY);
+      return (saved === "light" || saved === "dark") ? saved : null;
+    } catch (e) {
+      return null;
+    }
+  }
 
   function readPalette() {
     var cs = getComputedStyle(root);
     var isDark = root.getAttribute("data-theme") !== "light";
     themeCols = {
       dark: isDark,
-      l: isDark ? 62 : 40,
-      text: cs.getPropertyValue("--text").trim() || "#edf3f8",
-      muted: cs.getPropertyValue("--muted").trim() || "#8ea3b8",
-      c1: cs.getPropertyValue("--accent-1").trim() || "#22d3ee",
-      c2: cs.getPropertyValue("--accent-2").trim() || "#2dd4bf",
-      c3: cs.getPropertyValue("--accent-3").trim() || "#60a5fa",
-      bg: cs.getPropertyValue("--bg").trim() || "#05080d"
+      bg: cs.getPropertyValue("--bg").trim() || (isDark ? "#0A0A0A" : "#F7F7F7"),
+      surface: cs.getPropertyValue("--surface").trim() || (isDark ? "#171717" : "#FFFFFF"),
+      elevated: cs.getPropertyValue("--surface-elevated").trim() || (isDark ? "#202020" : "#FFFFFF"),
+      text: cs.getPropertyValue("--text").trim() || (isDark ? "#FFFFFF" : "#171717"),
+      textSecondary: cs.getPropertyValue("--text-secondary").trim() || (isDark ? "#B8B8B8" : "#555555"),
+      textMuted: cs.getPropertyValue("--text-muted").trim() || (isDark ? "#858585" : "#888888"),
+      accent: cs.getPropertyValue("--accent").trim() || (isDark ? "#FF4D4D" : "#CF3030"),
+      accentHover: cs.getPropertyValue("--accent-hover").trim() || (isDark ? "#FF7070" : "#A92323"),
+      border: cs.getPropertyValue("--border").trim() || (isDark ? "#303030" : "#DEDEDE"),
+      borderStrong: cs.getPropertyValue("--border-strong").trim() || (isDark ? "#4A4A4A" : "#BDBDBD")
     };
   }
 
@@ -347,31 +353,56 @@
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     root.style.colorScheme = t;
-    if (themeLabel) themeLabel.textContent = t === "dark" ? "light" : "dark";
-    if (themeBtn) themeBtn.setAttribute("aria-pressed", String(t === "light"));
+    if (themeColorMeta) themeColorMeta.setAttribute("content", t === "light" ? "#F7F7F7" : "#0A0A0A");
+    if (themeLabel) themeLabel.textContent = t === "dark" ? "Light" : "Dark";
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", String(t === "light"));
+      themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to Paper White light theme" : "Switch to Noir dark theme");
+      themeBtn.setAttribute("title", t === "dark" ? "Switch to Paper White (light)" : "Switch to Noir (dark)");
+    }
     readPalette();
     onThemeCallbacks.forEach(function (fn) { fn(); });
   }
 
-  var initialTheme = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+  var initialSaved = getSavedTheme();
+  var systemPrefersDark = colorQuery ? colorQuery.matches : true;
+  var initialTheme = initialSaved || (systemPrefersDark ? "dark" : "light");
   applyTheme(initialTheme);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      root.classList.remove("no-theme-transition");
+    });
+  });
 
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       applyTheme(next);
-      try { localStorage.setItem("sb-theme", next); } catch (e) {}
-      showToast("Switched to " + next + " theme");
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      showToast(next === "dark" ? "Noir dark theme active" : "Paper White light theme active");
     });
   }
 
+  if (colorQuery) {
+    var handleSystemThemeChange = function (e) {
+      if (!getSavedTheme()) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    };
+    if (typeof colorQuery.addEventListener === "function") {
+      colorQuery.addEventListener("change", handleSystemThemeChange);
+    } else if (typeof colorQuery.addListener === "function") {
+      colorQuery.addListener(handleSystemThemeChange);
+    }
+  }
+
   /* --------------------------------------------------------------------------
-   * SVG ARTWORK & INTERACTIVE PIPELINE DAG GENERATORS
+   * SVG ARTWORK & INTERACTIVE PIPELINE DAG GENERATORS (Monochrome + Red)
    * ------------------------------------------------------------------------*/
   function renderArt(p, big) {
     var s = "";
     var i, j, x, y;
-    var K = ["var(--c)", "var(--accent-2)", "var(--accent-3)", "var(--accent-1)", "var(--muted)"];
+    var K = ["var(--accent)", "var(--text)", "var(--text-secondary)", "var(--border-strong)", "var(--border)"];
     var dl = function (n) { return ' style="animation-delay:' + (hash(n) * 2.8).toFixed(1) + 's"'; };
 
     var builders = {
@@ -380,35 +411,37 @@
           var isSnp = x === 174;
           var y1 = 75 + Math.sin(x * 0.045) * 30;
           var y2 = 75 - Math.sin(x * 0.045) * 30;
-          s += '<line x1="' + x + '" y1="' + y1.toFixed(1) + '" x2="' + x + '" y2="' + y2.toFixed(1) + '" stroke="' + (isSnp ? "var(--accent-2)" : "var(--c)") + '" stroke-opacity="' + (isSnp ? 1 : 0.35) + '" stroke-width="' + (isSnp ? 3 : 1.1) + '"/>';
+          s += '<line x1="' + x + '" y1="' + y1.toFixed(1) + '" x2="' + x + '" y2="' + y2.toFixed(1) + '" stroke="' + (isSnp ? "var(--accent)" : "var(--text-secondary)") + '" stroke-opacity="' + (isSnp ? 1 : 0.36) + '" stroke-width="' + (isSnp ? 3 : 1.1) + '"/>';
         }
-        [1, -1].forEach(function (d) {
+        [1, -1].forEach(function (d, idx) {
           var q = "";
           for (x = 0; x <= 360; x += 6) q += x + "," + (75 + d * Math.sin(x * 0.045) * 30).toFixed(1) + " ";
-          s += '<polyline points="' + q + '" fill="none" stroke="var(--c)" stroke-width="2.4"/>';
+          s += '<polyline points="' + q + '" fill="none" stroke="' + (idx === 0 ? "var(--text)" : "var(--text-secondary)") + '" stroke-width="2.2"/>';
         });
-        s += '<circle class="tw" cx="174" cy="75" r="18" fill="none" stroke="var(--accent-2)" stroke-width="1.6"/><text x="198" y="45">SNV LOCUS</text>';
+        s += '<circle class="tw" cx="174" cy="75" r="18" fill="none" stroke="var(--accent)" stroke-width="1.6"/><text x="198" y="45" style="fill:var(--accent)">SNV LOCUS</text>';
       },
       rna: function () {
         for (i = 0; i < 8; i++) {
           for (j = 0; j < 22; j++) {
             var up = (j > 10 && i < 4) || (j <= 10 && i >= 4);
-            var op = (0.14 + 0.72 * hash(i * 31 + j) * (up ? 1 : 0.36)).toFixed(2);
-            s += '<rect class="tw" x="' + (15 + j * 15) + '" y="' + (15 + i * 15) + '" width="12.5" height="12.5" rx="2.5" fill="var(--c)" fill-opacity="' + op + '"' + dl(i + j * 3) + '/>';
+            var hot = (j > 14 && i < 2) || (j < 6 && i > 5);
+            var op = (0.14 + 0.68 * hash(i * 31 + j) * (up ? 1 : 0.36)).toFixed(2);
+            s += '<rect class="tw" x="' + (15 + j * 15) + '" y="' + (15 + i * 15) + '" width="12.5" height="12.5" rx="2.5" fill="' + (hot ? "var(--accent)" : "var(--text-secondary)") + '" fill-opacity="' + op + '"' + dl(i + j * 3) + '/>';
           }
         }
       },
       meta: function () {
-        [[78, 62, 0], [186, 94, 1], [284, 52, 2], [148, 32, 3]].forEach(function (c, n) {
-          s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="38" fill="none" stroke="' + K[c[2]] + '" stroke-opacity="0.45" stroke-dasharray="3 4"/>';
+        [[78, 62, 1], [186, 94, 0], [284, 52, 2], [148, 32, 3]].forEach(function (c, n) {
+          var isFocal = c[2] === 0;
+          s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="38" fill="none" stroke="' + (isFocal ? "var(--accent)" : "var(--text-secondary)") + '" stroke-opacity="' + (isFocal ? 0.85 : 0.38) + '" stroke-dasharray="3 4"/>';
           for (i = 0; i < 9; i++) {
             var a = hash(i + n * 9) * 6.283;
             var d = hash(i * 3 + n) * 28;
-            s += '<circle class="tw" cx="' + (c[0] + Math.cos(a) * d).toFixed(0) + '" cy="' + (c[1] + Math.sin(a) * d).toFixed(0) + '" r="' + (2.8 + hash(i + n) * 4).toFixed(1) + '" fill="' + K[c[2]] + '" fill-opacity="0.85"' + dl(i + n * 5) + '/>';
+            s += '<circle class="tw" cx="' + (c[0] + Math.cos(a) * d).toFixed(0) + '" cy="' + (c[1] + Math.sin(a) * d).toFixed(0) + '" r="' + (2.8 + hash(i + n) * 4).toFixed(1) + '" fill="' + K[c[2]] + '" fill-opacity="' + (isFocal ? 0.9 : 0.72) + '"' + dl(i + n * 5) + '/>';
           }
         });
         for (i = 0; i < 14; i++) {
-          s += '<circle cx="' + (14 + hash(i + 70) * 332).toFixed(0) + '" cy="' + (10 + hash(i + 90) * 130).toFixed(0) + '" r="2" fill="var(--muted)" fill-opacity="0.45"/>';
+          s += '<circle cx="' + (14 + hash(i + 70) * 332).toFixed(0) + '" cy="' + (10 + hash(i + 90) * 130).toFixed(0) + '" r="2" fill="var(--text-muted)" fill-opacity="0.45"/>';
         }
       },
       amp: function () {
@@ -417,7 +450,9 @@
           for (j = 0; j < 5; j++) { ps.push(0.15 + hash(i * 5 + j)); tot += ps[j]; }
           for (j = 0; j < 5; j++) {
             var h = 120 * ps[j] / tot;
-            s += '<rect x="' + (18 + i * 42) + '" y="' + y0.toFixed(1) + '" width="30" height="' + (h - 2).toFixed(1) + '" rx="2" fill="' + K[j] + '" fill-opacity="' + (j < 4 ? 0.8 : 0.35) + '"/>';
+            var fillCol = j === 0 ? "var(--accent)" : (j === 1 ? "var(--text)" : "var(--text-secondary)");
+            var fillOp = j === 0 ? 0.92 : (j < 3 ? 0.65 : 0.25);
+            s += '<rect x="' + (18 + i * 42) + '" y="' + y0.toFixed(1) + '" width="30" height="' + (h - 2).toFixed(1) + '" rx="2" fill="' + fillCol + '" fill-opacity="' + fillOp + '"/>';
             y0 += h;
           }
         }
@@ -425,57 +460,64 @@
       prot: function () {
         var q = "";
         for (x = 16; x <= 208; x += 5) q += x + "," + (75 + Math.sin(x * 0.16) * 26).toFixed(1) + " ";
-        s += '<polyline points="' + q + '" fill="none" stroke="var(--c)" stroke-width="11" stroke-opacity="0.25" stroke-linecap="round"/><polyline points="' + q + '" fill="none" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/>';
+        s += '<polyline points="' + q + '" fill="none" stroke="var(--text-secondary)" stroke-width="11" stroke-opacity="0.22" stroke-linecap="round"/><polyline points="' + q + '" fill="none" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round"/>';
         [40, 75, 110].forEach(function (yy, k) {
-          s += '<polygon points="232,' + (yy - 7) + ' 318,' + (yy - 7) + ' 318,' + (yy - 13) + ' 344,' + yy + ' 318,' + (yy + 13) + ' 318,' + (yy + 7) + ' 232,' + (yy + 7) + '" fill="var(--accent-2)" fill-opacity="' + (0.3 + k * 0.22) + '"/>';
+          var col = k === 0 ? "var(--accent)" : "var(--text-secondary)";
+          var op = k === 0 ? 0.9 : (0.35 + k * 0.2);
+          s += '<polygon points="232,' + (yy - 7) + ' 318,' + (yy - 7) + ' 318,' + (yy - 13) + ' 344,' + yy + ' 318,' + (yy + 13) + ' 318,' + (yy + 7) + ' 232,' + (yy + 7) + '" fill="' + col + '" fill-opacity="' + op + '"/>';
         });
-        s += '<path class="e" d="M208 ' + (75 + Math.sin(208 * 0.16) * 26).toFixed(1) + ' Q220 58 232 40"/>';
+        s += '<path class="e e-accent" d="M208 ' + (75 + Math.sin(208 * 0.16) * 26).toFixed(1) + ' Q220 58 232 40"/>';
       },
       md: function () {
         var W = [[92, 76], [250, 58], [198, 114]];
         W.forEach(function (w) {
           for (i = 1; i < 5; i++) {
-            s += '<ellipse cx="' + w[0] + '" cy="' + w[1] + '" rx="' + (i * 16) + '" ry="' + (i * 10) + '" fill="none" stroke="var(--c)" stroke-opacity="' + (0.55 - i * 0.1) + '"/>';
+            s += '<ellipse cx="' + w[0] + '" cy="' + w[1] + '" rx="' + (i * 16) + '" ry="' + (i * 10) + '" fill="none" stroke="var(--text-secondary)" stroke-opacity="' + (0.58 - i * 0.1) + '"/>';
           }
         });
-        s += '<path class="e" d="M92 76C122 15 190 34 250 58"/><path class="e" d="M250 58C266 104 235 124 198 114"/><path class="e" d="M198 114C148 138 100 120 92 76"/>';
-        W.forEach(function (w) {
-          s += '<circle class="tw" cx="' + w[0] + '" cy="' + w[1] + '" r="5" fill="var(--accent-2)"/>';
+        s += '<path class="e e-accent" d="M92 76C122 15 190 34 250 58"/><path class="e" d="M250 58C266 104 235 124 198 114"/><path class="e" d="M198 114C148 138 100 120 92 76"/>';
+        W.forEach(function (w, idx) {
+          s += '<circle class="tw" cx="' + w[0] + '" cy="' + w[1] + '" r="5" fill="' + (idx === 1 ? "var(--accent)" : "var(--text)") + '"/>';
         });
       },
       bed: function () {
         for (i = 0; i < 5; i++) {
           y = 22 + i * 26;
-          s += '<line x1="14" y1="' + y + '" x2="346" y2="' + y + '" stroke="var(--muted)" stroke-opacity="0.35"/>';
+          s += '<line x1="14" y1="' + y + '" x2="346" y2="' + y + '" stroke="var(--border-strong)" stroke-opacity="0.6"/>';
           x = 14 + hash(i) * 40;
+          var segIdx = 0;
           while (x < 328) {
             var w = 10 + hash(x + i) * 38;
-            s += '<rect class="tw" x="' + x.toFixed(0) + '" y="' + (y - 6) + '" width="' + w.toFixed(0) + '" height="12" rx="2.5" fill="var(--c)" fill-opacity="0.78"' + dl(x + i) + '/>';
+            var isHit = (i === 2 && segIdx === 1) || (i === 1 && segIdx === 2);
+            s += '<rect class="tw" x="' + x.toFixed(0) + '" y="' + (y - 6) + '" width="' + w.toFixed(0) + '" height="12" rx="2.5" fill="' + (isHit ? "var(--accent)" : "var(--text-secondary)") + '" fill-opacity="' + (isHit ? 0.95 : 0.68) + '"' + dl(x + i) + '/>';
             x += w + 20 + hash(x * 3 + i) * 68;
+            segIdx++;
           }
         }
       },
       viz: function () {
-        s += '<line x1="14" y1="132" x2="350" y2="132" stroke="var(--muted)" stroke-opacity="0.45"/><line x1="14" y1="54" x2="350" y2="54" stroke="var(--accent-2)" stroke-opacity="0.55" stroke-dasharray="4 4"/>';
+        s += '<line x1="14" y1="132" x2="350" y2="132" stroke="var(--border-strong)"/><line x1="14" y1="54" x2="350" y2="54" stroke="var(--accent)" stroke-opacity="0.7" stroke-dasharray="4 4"/>';
         for (i = 0; i < 126; i++) {
-          var h = 12 + hash(i) * hash(i + 9) * 58 + ((i > 39 && i < 44) || (i > 90 && i < 95) ? 40 : 0);
-          s += '<circle class="tw" cx="' + (16 + i * 2.6).toFixed(1) + '" cy="' + (132 - h).toFixed(1) + '" r="2.2" fill="' + (Math.floor(i / 21) % 2 ? "var(--accent-2)" : "var(--c)") + '"' + dl(i * 7) + '/>';
+          var peak = (i > 39 && i < 44) || (i > 90 && i < 95);
+          var h = 12 + hash(i) * hash(i + 9) * 58 + (peak ? 42 : 0);
+          s += '<circle class="tw" cx="' + (16 + i * 2.6).toFixed(1) + '" cy="' + (132 - h).toFixed(1) + '" r="' + (peak ? 2.8 : 2.1) + '" fill="' + (peak ? "var(--accent)" : "var(--text-secondary)") + '" fill-opacity="' + (peak ? 1 : 0.65) + '"' + dl(i * 7) + '/>';
         }
       },
       sea: function () {
         [0, 1, 2].forEach(function (k) {
           var q = "";
           for (x = 0; x <= 360; x += 6) q += x + "," + (36 + k * 16 + Math.sin(x * 0.035 + k) * 8).toFixed(1) + " ";
-          s += '<polyline points="' + q + '" fill="none" stroke="var(--c)" stroke-width="2" stroke-opacity="' + (0.85 - k * 0.25) + '"/>';
+          s += '<polyline points="' + q + '" fill="none" stroke="' + (k === 0 ? "var(--text)" : "var(--text-secondary)") + '" stroke-width="2" stroke-opacity="' + (0.85 - k * 0.24) + '"/>';
         });
         for (i = 0; i < 28; i++) {
-          s += '<circle class="tw" cx="' + (14 + hash(i) * 332).toFixed(0) + '" cy="' + (94 + hash(i + 50) * 44).toFixed(0) + '" r="' + (2 + hash(i + 9) * 4).toFixed(1) + '" fill="' + (i % 3 ? "var(--accent-2)" : "var(--accent-3)") + '" fill-opacity="0.78"' + dl(i) + '/>';
+          var isRed = i % 7 === 0;
+          s += '<circle class="tw" cx="' + (14 + hash(i) * 332).toFixed(0) + '" cy="' + (94 + hash(i + 50) * 44).toFixed(0) + '" r="' + (2 + hash(i + 9) * 4).toFixed(1) + '" fill="' + (isRed ? "var(--accent)" : "var(--text-secondary)") + '" fill-opacity="' + (isRed ? 0.95 : 0.62) + '"' + dl(i) + '/>';
         }
       }
     };
 
     builders[p.art]();
-    return '<svg viewBox="0 0 360 150" class="art' + (big ? " big" : "") + '" style="--c:' + p.c + '" role="img" aria-label="' + esc(p.title) + ' illustration">' + s + "</svg>";
+    return '<svg viewBox="0 0 360 150" class="art' + (big ? " big" : "") + '" role="img" aria-label="' + esc(p.title) + ' illustration">' + s + "</svg>";
   }
 
   function renderInteractiveDAG(p) {
@@ -528,7 +570,7 @@
         '<text x="' + q[0].toFixed(1) + '" y="' + ly.toFixed(1) + '">' + tspans + "</text></g>";
     }).join("");
 
-    return '<svg viewBox="0 0 ' + W + " " + H + '" class="g big" style="--c:' + p.c + '" role="img" aria-label="' + esc(p.title) + ' interactive workflow DAG">' + edgesSvg + nodesSvg + "</svg>";
+    return '<svg viewBox="0 0 ' + W + " " + H + '" class="g big" role="img" aria-label="' + esc(p.title) + ' interactive workflow DAG">' + edgesSvg + nodesSvg + "</svg>";
   }
 
   /* --------------------------------------------------------------------------
@@ -551,7 +593,7 @@
       var topTags = p.tags.slice(0, 3).map(function (t) {
         return '<span class="chip">' + esc(t) + "</span>";
       }).join("");
-      return '<button class="proj spotlight reveal in' + singleCls + '" type="button" data-i="' + idx + '"' + spanAttr + ' style="--c:' + p.c + '">' +
+      return '<button class="proj spotlight reveal in' + singleCls + '" type="button" data-i="' + idx + '"' + spanAttr + ">" +
         '<div class="pv">' + renderArt(p, false) + "</div>" +
         '<div class="proj-top mono"><span>' + esc(p.org) + "</span><span>" + String(idx + 1).padStart(2, "0") + "</span></div>" +
         "<h3>" + esc(p.title) + "</h3>" +
@@ -560,6 +602,7 @@
         "</button>";
     }).join("");
     bindSpotlights();
+  }
 
   if (finePointer && !prefersReduced) {
     $$(".magnetic").forEach(function (btn) {
@@ -574,16 +617,13 @@
       });
     });
   }
-  }
 
   function openCaseStudy(idx) {
     var p = PROJECTS[idx];
     if (!p || !csDialog || !csBody) return;
     activeProjIndex = idx;
-    csBody.style.setProperty("--c", p.c);
     if (csKicker) {
-      csKicker.style.setProperty("--c", p.c);
-      csKicker.textContent = p.org.toUpperCase() + " · CASE STUDY 0" + (idx + 1);
+      csKicker.textContent = p.org.toUpperCase() + " · CASE STUDY " + String(idx + 1).padStart(2, "0");
     }
 
     var firstNode = Array.isArray(p.n[0]) ? p.n[0][0] : p.n[0];
@@ -602,7 +642,7 @@
       renderArt(p, true) +
       "<h4>Interactive Architecture (click any stage node)</h4>" +
       renderInteractiveDAG(p) +
-      '<div class="dag-inspector" id="dag-inspector" style="--c:' + p.c + '"><strong>' + esc(firstNode) + "</strong><span>" + esc(firstDoc) + "</span></div>" +
+      '<div class="dag-inspector" id="dag-inspector"><strong>' + esc(firstNode) + "</strong><span>" + esc(firstDoc) + "</span></div>" +
       '<div class="cs-cols">' + block("Problem", p.p) + block("Objective", p.o) + block("My Contribution", p.m) + block("Outcome", p.r) + "</div>" +
       "<h4>Technologies &amp; Runtimes</h4>" +
       '<div class="skill-chips">' + p.tags.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div>" +
@@ -803,11 +843,60 @@
     var hx = heroCanvas.getContext("2d");
     var HW = 0, HH = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     var heroMode = "bridge";
+    var seqMode = "dna";
+    var rotMode = "spin";
     var heroPaused = false;
-    var yawOffset = 0, pitchOffset = 0, dragging = false, lastX = 0, lastY = 0;
+    var yawOffset = 0, dragPitch = 0, pitchCurrent = 0.14;
+    var dragging = false, movedDuringDrag = false, downX = 0, downY = 0, lastX = 0, lastY = 0;
     var hoverX = -99, hoverY = -99;
-    var SEQ = [];
-    for (var bi = 0; bi < 34; bi++) SEQ.push((bi * 5 + bi * bi) % 4);
+    var pinnedBp = -1, pinnedRack = -1;
+    var snvIndex = -1, snvPulse = -1;
+
+    var PAYLOADS = {
+      dna: {
+        title: "BRCA1 · DNA",
+        stageLabel: "HELIX // CLUSTER BRIDGE · BRCA1",
+        letters: ["A", "T", "G", "C"],
+        seq: [0, 2, 1, 3, 2, 0, 3, 1, 2, 2, 0, 1, 3, 2, 1, 0, 3, 3, 2, 0, 1, 2, 3, 0, 1, 2, 3, 1, 0, 2],
+        packets: ["FASTQ", "BAM", "VCF"],
+        racks: [
+          { name: "01 INGEST", sub: "QC / TRIM", blades: ["FastQC", "fastp", "TrimGal", "MultiQC"] },
+          { name: "02 ALIGN", sub: "CALL / VAR", blades: ["BWA-MEM", "SAMtools", "GATK", "bcftools"] },
+          { name: "03 SLURM", sub: "ICE CLOUD", blades: ["Docker", "Apptainer", "VEP", "SnpEff"] }
+        ]
+      },
+      rna: {
+        title: "TP53 · RNA",
+        stageLabel: "TRANSCRIPTOME // CLUSTER · TP53",
+        letters: ["A", "U", "G", "C"],
+        seq: [2, 0, 3, 1, 2, 3, 0, 2, 1, 3, 2, 0, 1, 3, 2, 2, 0, 1, 3, 0, 2, 1, 3, 2, 0, 3, 1, 2, 0, 3],
+        packets: ["FASTQ", "STAR", "TPM"],
+        racks: [
+          { name: "01 QC", sub: "READS", blades: ["FastQC", "fastp", "Seqtk", "MultiQC"] },
+          { name: "02 SPLICE", sub: "COUNTS", blades: ["STAR", "RSEM", "featCnt", "TPM"] },
+          { name: "03 DE-SEQ", sub: "ICE CLOUD", blades: ["DESeq2", "Apptainer", "DAG", "Trace"] }
+        ]
+      },
+      mag: {
+        title: "MMIP · MAG",
+        stageLabel: "METAGENOME // PORTAL · MMIP",
+        letters: ["A", "T", "G", "C"],
+        seq: [3, 2, 0, 1, 3, 2, 2, 1, 0, 3, 1, 2, 0, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 3, 0, 2, 1, 3],
+        packets: ["READS", "CONTIG", "MAG"],
+        racks: [
+          { name: "01 FILTER", sub: "TAXONOMY", blades: ["fastp", "Seqtk", "Kraken2", "QIIME2"] },
+          { name: "02 ASSEMBLE", sub: "BINNING", blades: ["MEGAHIT", "SPAdes", "Contig", "Binning"] },
+          { name: "03 PORTAL", sub: "NIOT HPC", blades: ["CheckM", "GTDB-Tk", "Prokka", "SLURM"] }
+        ]
+      }
+    };
+
+    var ROT_MODES = {
+      spin: { name: "HELICAL SPIN", speed: 0.00078, pitch: 0.14 },
+      tilted: { name: "TILTED 3D", speed: 0.00062, pitch: 0.54 },
+      axial: { name: "AXIAL WHEEL", speed: 0.00086, pitch: 1.24 },
+      reverse: { name: "COUNTER-SPIN", speed: -0.00078, pitch: 0.18 }
+    };
 
     function sizeHero() {
       HW = heroCanvas.clientWidth || 500;
@@ -817,161 +906,433 @@
       hx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function baseColor(b) {
-      var hues = [190, 218, 165, 202];
-      return "hsl(" + hues[b] + ", 84%, " + themeCols.l + "%)";
+    function baseColor(b, isAccent) {
+      if (isAccent) return themeCols.accent;
+      if (b === 0) return themeCols.text;
+      if (b === 1 || b === 2) return themeCols.textSecondary;
+      return themeCols.textMuted;
     }
 
     var simTime = 0, lastTick = 0;
+    var lastBpText = "", lastRotText = "";
+    var rackBoxes = [];
+    var projectedBps = [];
+
     function drawHero(now) {
       if (!lastTick) lastTick = now;
       var dt = Math.min(50, now - lastTick);
       lastTick = now;
-      if (!heroPaused && !prefersReduced) simTime += dt;
+
+      var rotCfg = ROT_MODES[rotMode] || ROT_MODES.spin;
+      var payload = PAYLOADS[seqMode] || PAYLOADS.dna;
+      var SEQ = payload.seq;
+      var NB = SEQ.length;
+
+      if (!heroPaused && !prefersReduced) {
+        simTime += dt * (rotCfg.speed / 0.00078);
+        if (snvPulse >= 0) {
+          snvPulse += dt * 0.00085;
+          if (snvPulse > 1.25) snvPulse = -1;
+        }
+      }
+
+      var targetPitch = Math.max(-1.35, Math.min(1.35, rotCfg.pitch + dragPitch));
+      pitchCurrent += (targetPitch - pitchCurrent) * (prefersReduced ? 1 : 0.12);
 
       var T = simTime;
-      var yaw = yawOffset + (prefersReduced ? 0.55 : T * 0.00072);
-      var NB = 34;
-      var showBridge = heroMode === "bridge";
-      var cx = showBridge ? HW * 0.34 : HW * 0.5;
-      var A = showBridge ? Math.min(HW * 0.125, 62) : Math.min(HW * 0.17, 86);
-      var top = HH * 0.1;
-      var H8 = HH * 0.8;
-      var gap = H8 / (NB - 1);
+      var yaw = yawOffset + (prefersReduced ? 0.55 : T * 0.00078);
+      var showHelix = heroMode !== "cluster";
+      var showCluster = heroMode !== "helix";
 
       hx.clearRect(0, 0, HW, HH);
 
-      // Subtle coordinate backdrop grid
-      hx.strokeStyle = themeCols.muted;
-      hx.globalAlpha = themeCols.dark ? 0.06 : 0.08;
+      // Subtle technical grid
+      hx.strokeStyle = themeCols.border;
+      hx.globalAlpha = themeCols.dark ? 0.45 : 0.58;
       hx.lineWidth = 1;
       hx.beginPath();
-      for (var gx = 32; gx < HW; gx += 42) { hx.moveTo(gx, 0); hx.lineTo(gx, HH); }
-      for (var gy = 32; gy < HH; gy += 42) { hx.moveTo(0, gy); hx.lineTo(HW, gy); }
+      for (var gx = 28; gx < HW; gx += 40) { hx.moveTo(gx, 0); hx.lineTo(gx, HH); }
+      for (var gy = 28; gy < HH; gy += 40) { hx.moveTo(0, gy); hx.lineTo(HW, gy); }
       hx.stroke();
 
-      // Cluster Racks & Particle Links in Bridge mode
-      if (showBridge) {
-        var rx = HW * 0.63;
-        var rw = Math.max(26, HW * 0.095);
-        var rg = Math.max(6, HW * 0.018);
-        var sh = (H8 - 16) / 12;
+      // Update stage title
+      var stageTitleEl = $("#hero-stage-title");
+      if (stageTitleEl) {
+        var desiredTitle = heroMode === "cluster"
+          ? "HPC CLUSTER // " + payload.title
+          : (heroMode === "helix" ? "3D MOLECULAR HELIX // " + payload.title : payload.stageLabel);
+        if (stageTitleEl.textContent !== desiredTitle) stageTitleEl.textContent = desiredTitle;
+      }
+
+      // Compute 3D DNA Geometry
+      var cx = heroMode === "bridge" ? HW * 0.27 : HW * 0.5;
+      var cy = HH * 0.49;
+      var R = heroMode === "bridge" ? Math.min(HW * 0.115, 58) : Math.min(HW * 0.19, 96);
+      var helixH = HH * 0.78;
+      var cp = Math.cos(pitchCurrent), sp = Math.sin(pitchCurrent);
+      var focal = 560;
+
+      var s1 = [], s2 = [], bpList = [];
+      projectedBps = [];
+      for (var i = 0; i < NB; i++) {
+        var theta = yaw + i * 0.52;
+        var ly = (i / (NB - 1) - 0.5) * helixH;
+        var lx = Math.cos(theta) * R;
+        var lz = Math.sin(theta) * R;
+
+        var ry1 = ly * cp - lz * sp;
+        var rz1 = ly * sp + lz * cp;
+        var p1 = focal / (focal - rz1);
+        var pt1 = { x: cx + lx * p1, y: cy + ry1 * p1, z: rz1, p: p1 };
+
+        var ry2 = ly * cp + lz * sp;
+        var rz2 = ly * sp - lz * cp;
+        var p2 = focal / (focal - rz2);
+        var pt2 = { x: cx - lx * p2, y: cy + ry2 * p2, z: rz2, p: p2 };
+
+        s1.push(pt1);
+        s2.push(pt2);
+        bpList.push({
+          idx: i,
+          a: pt1,
+          b: pt2,
+          avgZ: (rz1 + rz2) * 0.5,
+          zNorm: (Math.sin(theta) + 1) * 0.5,
+          code: SEQ[i]
+        });
+        projectedBps.push({ idx: i, x1: pt1.x, y1: pt1.y, x2: pt2.x, y2: pt2.y, ym: (pt1.y + pt2.y) * 0.5 });
+      }
+
+      // Compute Cluster Rack Boxes & Hover Hit Test
+      rackBoxes = [];
+      var hoveredRack = -1;
+      if (showCluster) {
+        var rxStart = heroMode === "bridge" ? HW * 0.53 : HW * 0.10;
+        var areaW = heroMode === "bridge" ? HW * 0.43 : HW * 0.80;
+        var rg = Math.max(8, areaW * 0.04);
+        var rw = (areaW - rg * 2) / 3;
+        var rTop = HH * 0.13;
+        var rH = HH * 0.72;
 
         for (var r = 0; r < 3; r++) {
-          var rxPos = rx + r * (rw + rg);
-          hx.globalAlpha = 0.52;
-          hx.strokeStyle = themeCols.muted;
-          hx.strokeRect(rxPos, top, rw, H8);
-          for (var s = 0; s < 12; s++) {
-            var sy = top + 8 + s * sh;
-            var active = prefersReduced ? (r + s) % 3 !== 0 : Math.sin(T * 0.0018 + r * 2.3 + s * 1.7) > 0.05;
-            hx.globalAlpha = 0.12;
-            hx.fillStyle = themeCols.muted;
-            hx.fillRect(rxPos + 5, sy, rw - 10, sh - 4);
-            hx.globalAlpha = active ? 1 : 0.25;
-            hx.fillStyle = active ? (s % 4 === 0 ? themeCols.c2 : themeCols.c1) : themeCols.muted;
-            hx.beginPath();
-            hx.arc(rxPos + rw - 9, sy + (sh - 4) / 2, 2.2, 0, Math.PI * 2);
-            hx.fill();
+          var rxPos = rxStart + r * (rw + rg);
+          var box = { idx: r, x: rxPos, y: rTop, w: rw, h: rH, info: payload.racks[r] };
+          rackBoxes.push(box);
+          if (hoverX >= rxPos && hoverX <= rxPos + rw && hoverY >= rTop && hoverY <= rTop + rH) {
+            hoveredRack = r;
           }
         }
-        hx.globalAlpha = 0.85;
-        hx.fillStyle = themeCols.muted;
-        hx.font = '11px "JetBrains Mono", monospace';
-        hx.fillText("SLURM // ICE CLOUD", rx, top + H8 + 20);
+      }
+      var activeRack = pinnedRack >= 0 ? pinnedRack : hoveredRack;
 
-        hx.strokeStyle = themeCols.c1;
-        hx.globalAlpha = 0.2;
-        hx.beginPath();
-        for (var k = 0; k < 9; k++) {
-          var xStart = cx + A + 14;
-          var yStart = top + (2 + k * 3.6) * gap;
-          var yEnd = top + 8 + Math.round(k * 1.375) * sh + (sh - 4) / 2;
-          hx.moveTo(xStart, yStart);
-          hx.bezierCurveTo((xStart + rx) * 0.5, yStart, (xStart + rx) * 0.5, yEnd, rx, yEnd);
+      // Hit Test Base Pairs
+      var hoveredBp = -1, bestDist = 16;
+      if (showHelix && hoveredRack < 0) {
+        for (var hbi = 0; hbi < projectedBps.length; hbi++) {
+          var pb = projectedBps[hbi];
+          var minX = Math.min(pb.x1, pb.x2) - 14;
+          var maxX = Math.max(pb.x1, pb.x2) + 14;
+          var d = Math.abs(hoverY - pb.ym);
+          if (hoverX >= minX && hoverX <= maxX && d < bestDist) {
+            bestDist = d;
+            hoveredBp = pb.idx;
+          }
         }
-        hx.stroke();
+      }
+      var activeBp = pinnedBp >= 0 ? pinnedBp : hoveredBp;
 
-        // Data packet pulses
-        hx.globalAlpha = 1;
-        for (var pk = 0; pk < 9; pk++) {
-          var p = prefersReduced ? 0.5 : (T * 0.00045 + pk * 0.13) % 1;
-          var x1 = cx + A + 14;
-          var y1 = top + (2 + pk * 3.6) * gap;
-          var y2 = top + 8 + Math.round(pk * 1.375) * sh + (sh - 4) / 2;
-          var xm = (x1 + rx) * 0.5;
-          var u = 1 - p;
-          var bx = u * u * u * x1 + 3 * u * u * p * xm + 3 * u * p * p * xm + p * p * p * rx;
-          var by = u * u * u * y1 + 3 * u * u * p * y1 + 3 * u * p * p * y2 + p * p * p * y2;
-          hx.fillStyle = pk % 2 ? themeCols.c2 : themeCols.c1;
+      // Draw Bridge Bus & Labeled Packets (between DNA and Cluster)
+      if (heroMode === "bridge" && rackBoxes.length === 3) {
+        var targetRack = rackBoxes[0];
+        var bladeStep = (targetRack.h - 36) / 4;
+        for (var k = 0; k < 8; k++) {
+          var bpIdx = Math.min(NB - 1, Math.round(2 + k * ((NB - 4) / 7)));
+          var srcPt = bpList[bpIdx];
+          var xStart = Math.max(srcPt.a.x, srcPt.b.x) + 10;
+          var yStart = (srcPt.a.y + srcPt.b.y) * 0.5;
+          var bladeIdx = k % 4;
+          var yEnd = targetRack.y + 28 + bladeIdx * bladeStep + (bladeStep - 6) * 0.5;
+          var xEnd = targetRack.x;
+          var xm = (xStart + xEnd) * 0.5;
+
+          var isHotLink = (activeBp === bpIdx) || (snvIndex === bpIdx) || (activeRack === 0);
+          hx.strokeStyle = isHotLink ? themeCols.accent : themeCols.borderStrong;
+          hx.globalAlpha = isHotLink ? 0.72 : 0.34;
+          hx.lineWidth = isHotLink ? 1.6 : 1;
           hx.beginPath();
-          hx.arc(bx, by, 2.4, 0, Math.PI * 2);
+          hx.moveTo(xStart, yStart);
+          hx.bezierCurveTo(xm, yStart, xm, yEnd, xEnd, yEnd);
+          hx.stroke();
+
+          var prog = prefersReduced ? 0.5 : (Math.abs(T) * 0.00048 + k * 0.14) % 1;
+          var inv = 1 - prog;
+          var px = inv*inv*inv*xStart + 3*inv*inv*prog*xm + 3*inv*prog*prog*xm + prog*prog*prog*xEnd;
+          var py = inv*inv*inv*yStart + 3*inv*inv*prog*yStart + 3*inv*prog*prog*yEnd + prog*prog*prog*yEnd;
+          var isRedPacket = k % 3 === 0 || snvIndex === bpIdx;
+          hx.globalAlpha = 0.95;
+          hx.fillStyle = isRedPacket ? themeCols.accent : themeCols.text;
+          hx.beginPath();
+          hx.arc(px, py, isRedPacket ? 2.6 : 2.1, 0, Math.PI * 2);
           hx.fill();
+
+          if (k === 1 || k === 4 || k === 7) {
+            var pLbl = payload.packets[k === 1 ? 0 : (k === 4 ? 1 : 2)];
+            hx.globalAlpha = 0.78;
+            hx.fillStyle = themeCols.textSecondary;
+            hx.font = '8.5px "JetBrains Mono", monospace';
+            hx.fillText(pLbl, px + 5, py - 5);
+          }
+        }
+
+        // Cross-rack optical fiber connections (01 -> 02 -> 03)
+        for (var cr = 0; cr < 2; cr++) {
+          var rA = rackBoxes[cr], rB = rackBoxes[cr + 1];
+          for (var bRow = 0; bRow < 4; bRow++) {
+            var cyLink = rA.y + 28 + bRow * bladeStep + (bladeStep - 6) * 0.5;
+            hx.globalAlpha = 0.4;
+            hx.strokeStyle = (snvPulse >= 0 && cr === 0) ? themeCols.accent : themeCols.borderStrong;
+            hx.lineWidth = 1.2;
+            hx.beginPath();
+            hx.moveTo(rA.x + rA.w, cyLink);
+            hx.lineTo(rB.x, cyLink);
+            hx.stroke();
+          }
+        }
+
+        // Animated SNV Alert Pulse shooting from mutated base across racks
+        if (snvPulse >= 0 && snvIndex >= 0 && snvIndex < bpList.length) {
+          var snvPt = bpList[snvIndex];
+          var sx0 = Math.max(snvPt.a.x, snvPt.b.x) + 8;
+          var sy0 = (snvPt.a.y + snvPt.b.y) * 0.5;
+          var tx3 = rackBoxes[2].x + rackBoxes[2].w * 0.5;
+          var ty3 = rackBoxes[2].y + rackBoxes[2].h * 0.62;
+          var spProg = Math.min(1, snvPulse);
+          var spX = sx0 + (tx3 - sx0) * spProg;
+          var spY = sy0 + (ty3 - sy0) * spProg;
+          hx.globalAlpha = 0.95;
+          hx.fillStyle = themeCols.accent;
+          hx.beginPath();
+          hx.arc(spX, spY, 4.5, 0, Math.PI * 2);
+          hx.fill();
+          hx.strokeStyle = themeCols.accent;
+          hx.lineWidth = 1.4;
+          hx.beginPath();
+          hx.arc(spX, spY, 9, 0, Math.PI * 2);
+          hx.stroke();
+          hx.font = '9.5px "JetBrains Mono", monospace';
+          hx.fillText("SNV -> VEP", spX + 10, spY - 6);
         }
       }
 
-      // Helix Strands
-      hx.lineWidth = 2.4;
-      hx.strokeStyle = themeCols.c1;
-      for (var st = 0; st < NB * 3; st++) {
-        var a0 = yaw + st * 0.1833;
-        var a1 = a0 + 0.1833;
-        var ya = top + (st / 3) * gap + pitchOffset * (st / (NB * 3) - 0.5) * 20;
-        var yb = top + ((st + 1) / 3) * gap + pitchOffset * ((st + 1) / (NB * 3) - 0.5) * 20;
-        [1, -1].forEach(function (dir) {
-          hx.globalAlpha = 0.18 + 0.68 * ((dir * Math.sin(a0) + 1) / 2);
-          hx.strokeStyle = dir === 1 ? themeCols.c1 : themeCols.c2;
+      // Draw Named Cluster Racks & Blades
+      if (showCluster) {
+        rackBoxes.forEach(function (box, rIdx) {
+          var isSelected = activeRack === rIdx;
+          var snvStageHit = snvPulse >= 0 && ((snvPulse > 0.35 && rIdx === 1) || (snvPulse > 0.72 && rIdx === 2));
+          hx.globalAlpha = 1;
+          hx.fillStyle = themeCols.surface;
+          hx.strokeStyle = (isSelected || snvStageHit) ? themeCols.accent : themeCols.borderStrong;
+          hx.lineWidth = (isSelected || snvStageHit) ? 1.8 : 1.1;
           hx.beginPath();
-          hx.moveTo(cx + dir * Math.cos(a0) * A, ya);
-          hx.lineTo(cx + dir * Math.cos(a1) * A, yb);
+          if (typeof hx.roundRect === "function") hx.roundRect(box.x, box.y, box.w, box.h, 8);
+          else hx.rect(box.x, box.y, box.w, box.h);
+          hx.fill();
           hx.stroke();
+
+          // Rack Header
+          hx.fillStyle = (isSelected || snvStageHit) ? themeCols.accent : themeCols.text;
+          hx.font = '600 9.5px "JetBrains Mono", monospace';
+          hx.fillText(box.info.name, box.x + 8, box.y + 15);
+          hx.fillStyle = themeCols.textMuted;
+          hx.font = '8.5px "JetBrains Mono", monospace';
+          hx.fillText(box.info.sub, box.x + 8, box.y - 6);
+
+          // 4 Named Workload Blades per rack
+          var bStep = (box.h - 34) / 4;
+          for (var b = 0; b < 4; b++) {
+            var by = box.y + 26 + b * bStep;
+            var bh = bStep - 7;
+            var load = prefersReduced ? 0.7 : 0.32 + 0.64 * ((Math.sin(Math.abs(T) * 0.0022 + rIdx * 2.1 + b * 1.6) + 1) * 0.5);
+            var hotBlade = (rIdx === 1 && b === 2 && snvIndex >= 0) || (rIdx === 2 && b === 2 && snvPulse > 0.7) || (rIdx + b) % 5 === 0;
+
+            hx.globalAlpha = 0.85;
+            hx.fillStyle = themeCols.elevated;
+            hx.strokeStyle = themeCols.border;
+            hx.lineWidth = 1;
+            hx.fillRect(box.x + 6, by, box.w - 12, bh);
+            hx.strokeRect(box.x + 6, by, box.w - 12, bh);
+
+            // Blade Name
+            hx.globalAlpha = 0.92;
+            hx.fillStyle = hotBlade ? themeCols.accent : themeCols.text;
+            hx.font = '9px "JetBrains Mono", monospace';
+            hx.fillText(box.info.blades[b], box.x + 11, by + Math.min(15, bh * 0.46));
+
+            // CPU/GPU Telemetry Bar
+            hx.globalAlpha = 0.25;
+            hx.fillStyle = themeCols.textMuted;
+            hx.fillRect(box.x + 11, by + bh - 10, box.w - 28, 3);
+            hx.globalAlpha = 0.95;
+            hx.fillStyle = hotBlade ? themeCols.accent : themeCols.textSecondary;
+            hx.fillRect(box.x + 11, by + bh - 10, (box.w - 28) * load, 3);
+
+            // Status LED
+            hx.fillStyle = hotBlade ? themeCols.accent : themeCols.text;
+            hx.beginPath();
+            hx.arc(box.x + box.w - 12, by + 11, 2.2, 0, Math.PI * 2);
+            hx.fill();
+          }
         });
       }
 
-      // Base Pairs & Hover Inspection
-      var hitIdx = -1, hitDist = 15;
-      for (var bp = 0; bp < NB; bp++) {
-        var ang = yaw + bp * 0.55;
-        var dx = Math.cos(ang) * A;
-        var zDepth = (Math.sin(ang) + 1) / 2;
-        var bCode = SEQ[bp];
-        var yPos = top + bp * gap + pitchOffset * (bp / NB - 0.5) * 20;
-
-        hx.lineWidth = 1.9;
-        hx.globalAlpha = 0.3 + 0.65 * zDepth;
-        hx.strokeStyle = baseColor(bCode);
-        hx.beginPath(); hx.moveTo(cx + dx, yPos); hx.lineTo(cx, yPos); hx.stroke();
-        hx.strokeStyle = baseColor(bCode ^ 1);
-        hx.beginPath(); hx.moveTo(cx, yPos); hx.lineTo(cx - dx, yPos); hx.stroke();
-
-        hx.fillStyle = baseColor(bCode);
-        hx.beginPath(); hx.arc(cx + dx, yPos, 3 + 1.8 * zDepth, 0, Math.PI * 2); hx.fill();
-        hx.fillStyle = baseColor(bCode ^ 1);
-        hx.beginPath(); hx.arc(cx - dx, yPos, 3 + 1.8 * (1 - zDepth), 0, Math.PI * 2); hx.fill();
-
-        if (Math.abs(hoverY - yPos) < hitDist && Math.abs(hoverX - cx) < A + 20) {
-          hitDist = Math.abs(hoverY - yPos);
-          hitIdx = bp;
+      // Draw Depth-Sorted 3D DNA Double Helix
+      if (showHelix) {
+        // Back-half strands first (behind rungs)
+        for (var seg = 0; seg < NB - 1; seg++) {
+          var a1 = s1[seg], a2 = s1[seg + 1];
+          var b1 = s2[seg], b2 = s2[seg + 1];
+          if ((a1.z + a2.z) * 0.5 < 0) {
+            hx.globalAlpha = 0.34;
+            hx.strokeStyle = themeCols.textSecondary;
+            hx.lineWidth = 2.2 * a1.p;
+            hx.beginPath(); hx.moveTo(a1.x, a1.y); hx.lineTo(a2.x, a2.y); hx.stroke();
+          }
+          if ((b1.z + b2.z) * 0.5 < 0) {
+            hx.globalAlpha = 0.28;
+            hx.strokeStyle = themeCols.textMuted;
+            hx.lineWidth = 2 * b1.p;
+            hx.beginPath(); hx.moveTo(b1.x, b1.y); hx.lineTo(b2.x, b2.y); hx.stroke();
+          }
         }
+
+        // Depth-sorted Base Pairs (2 vs 3 H-bonds, purine/pyrimidine sizes, letter labels)
+        var sortedBps = bpList.slice().sort(function (u, v) { return u.avgZ - v.avgZ; });
+        sortedBps.forEach(function (bp) {
+          var isSnv = bp.idx === snvIndex;
+          var isActive = bp.idx === activeBp || isSnv;
+          var l1 = payload.letters[bp.code];
+          var l2 = payload.letters[bp.code ^ 1];
+          var isTripleH = (bp.code === 2 || bp.code === 3); // G≡C has 3 H-bonds, A=T/U has 2
+          var mx = (bp.a.x + bp.b.x) * 0.5;
+          var my = (bp.a.y + bp.b.y) * 0.5;
+          var dx = bp.b.x - bp.a.x, dy = bp.b.y - bp.a.y;
+          var len = Math.hypot(dx, dy) || 1;
+          var nx = -dy / len, ny = dx / len; // perpendicular vector for H-bond lines
+
+          // Sugar-phosphate arms
+          hx.globalAlpha = isActive ? 1 : (0.34 + 0.58 * ((bp.avgZ / R + 1) * 0.5));
+          hx.lineWidth = isActive ? 2.2 : 1.5;
+          hx.strokeStyle = baseColor(bp.code, isActive);
+          hx.beginPath(); hx.moveTo(bp.a.x, bp.a.y); hx.lineTo(mx - dx * 0.14, my - dy * 0.14); hx.stroke();
+          hx.strokeStyle = baseColor(bp.code ^ 1, isActive);
+          hx.beginPath(); hx.moveTo(bp.b.x, bp.b.y); hx.lineTo(mx + dx * 0.14, my + dy * 0.14); hx.stroke();
+
+          // Hydrogen Bonds in center (2 for A=T/U, 3 for G≡C)
+          var offsets = isTripleH ? [-2.6, 0, 2.6] : [-1.5, 1.5];
+          hx.strokeStyle = isActive ? themeCols.accent : themeCols.textMuted;
+          hx.lineWidth = 1;
+          hx.setLineDash([2, 2]);
+          offsets.forEach(function (off) {
+            hx.beginPath();
+            hx.moveTo(mx - dx * 0.12 + nx * off, my - dy * 0.12 + ny * off);
+            hx.lineTo(mx + dx * 0.12 + nx * off, my + dy * 0.12 + ny * off);
+            hx.stroke();
+          });
+          hx.setLineDash([]);
+
+          // Nucleotide Nodes (Purines A/G slightly larger than Pyrimidines T/U/C)
+          var r1 = ((bp.code === 0 || bp.code === 2) ? 4.4 : 3.5) * bp.a.p;
+          var r2 = (((bp.code ^ 1) === 0 || (bp.code ^ 1) === 2) ? 4.4 : 3.5) * bp.b.p;
+          if (isActive) { r1 += 1.6; r2 += 1.6; }
+
+          hx.fillStyle = baseColor(bp.code, isActive);
+          hx.beginPath(); hx.arc(bp.a.x, bp.a.y, r1, 0, Math.PI * 2); hx.fill();
+          hx.fillStyle = baseColor(bp.code ^ 1, isActive);
+          hx.beginPath(); hx.arc(bp.b.x, bp.b.y, r2, 0, Math.PI * 2); hx.fill();
+
+          // Nucleotide Letter Labels when front-facing or active (A, T/U, G, C)
+          if (isActive || (bp.idx % 2 === 0 && Math.abs(dx) > R * 0.45)) {
+            hx.globalAlpha = isActive ? 1 : 0.82;
+            hx.fillStyle = isActive ? themeCols.accent : themeCols.textSecondary;
+            hx.font = (isActive ? '600 9.5px' : '8.5px') + ' "JetBrains Mono", monospace';
+            hx.textAlign = "center";
+            hx.fillText(l1, bp.a.x + (bp.a.x >= cx ? 11 : -11), bp.a.y + 3);
+            hx.fillText(l2, bp.b.x + (bp.b.x >= cx ? 11 : -11), bp.b.y + 3);
+            hx.textAlign = "left";
+          }
+
+          // SNV Reticle
+          if (isSnv) {
+            hx.globalAlpha = 1;
+            hx.strokeStyle = themeCols.accent;
+            hx.lineWidth = 1.4;
+            hx.beginPath(); hx.arc(mx, my, 12, 0, Math.PI * 2); hx.stroke();
+          }
+        });
+
+        // Front-half strands on top
+        for (var segF = 0; segF < NB - 1; segF++) {
+          var fa1 = s1[segF], fa2 = s1[segF + 1];
+          var fb1 = s2[segF], fb2 = s2[segF + 1];
+          if ((fa1.z + fa2.z) * 0.5 >= 0) {
+            hx.globalAlpha = 0.94;
+            hx.strokeStyle = themeCols.text;
+            hx.lineWidth = 2.6 * fa1.p;
+            hx.beginPath(); hx.moveTo(fa1.x, fa1.y); hx.lineTo(fa2.x, fa2.y); hx.stroke();
+          }
+          if ((fb1.z + fb2.z) * 0.5 >= 0) {
+            hx.globalAlpha = 0.85;
+            hx.strokeStyle = themeCols.textSecondary;
+            hx.lineWidth = 2.3 * fb1.p;
+            hx.beginPath(); hx.moveTo(fb1.x, fb1.y); hx.lineTo(fb2.x, fb2.y); hx.stroke();
+          }
+        }
+
+        // 5' and 3' Polarity Badges
+        hx.globalAlpha = 0.85;
+        hx.fillStyle = themeCols.accent;
+        hx.font = '600 9.5px "JetBrains Mono", monospace';
+        hx.fillText("5'", s1[0].x - 16, s1[0].y - 6);
+        hx.fillText("3'", s1[NB - 1].x - 16, s1[NB - 1].y + 12);
+        hx.fillStyle = themeCols.textSecondary;
+        hx.fillText("3'", s2[0].x + 10, s2[0].y - 6);
+        hx.fillText("5'", s2[NB - 1].x + 10, s2[NB - 1].y + 12);
       }
 
-      var readoutEl = $("#hero-bp-readout");
-      if (hitIdx >= 0) {
-        var yh = top + hitIdx * gap + pitchOffset * (hitIdx / NB - 0.5) * 20;
-        var letters = "ATGC";
-        var pairText = letters[SEQ[hitIdx]] + "–" + letters[SEQ[hitIdx] ^ 1] + " · bp " + (hitIdx + 1);
-        hx.globalAlpha = 1;
-        hx.strokeStyle = themeCols.c1;
-        hx.lineWidth = 1.5;
-        hx.strokeRect(cx - A - 10, yh - 8, 2 * A + 20, 16);
-        hx.fillStyle = themeCols.text;
-        hx.font = '11px "JetBrains Mono", monospace';
-        hx.textAlign = "right";
-        hx.fillText(pairText, cx - A - 16, yh + 4);
-        hx.textAlign = "left";
-        if (readoutEl) readoutEl.textContent = pairText.toUpperCase();
-      } else if (readoutEl) {
-        readoutEl.textContent = heroMode === "bridge" ? "HOVER BASE PAIR · DRAG TO ROTATE" : "HELIX FOCUS MODE";
+      // Live Top-Right Telemetry & Bottom-Right Rotation Readout (throttled DOM updates)
+      var bpMsg = "";
+      if (activeRack >= 0 && rackBoxes[activeRack]) {
+        var rk = rackBoxes[activeRack].info;
+        bpMsg = (pinnedRack >= 0 ? "[PINNED] " : "") + rk.name + " · " + rk.blades.join(" / ");
+      } else if (activeBp >= 0 && activeBp < NB) {
+        var bVal = SEQ[activeBp];
+        var bL1 = payload.letters[bVal], bL2 = payload.letters[bVal ^ 1];
+        var hb = (bVal === 2 || bVal === 3) ? "3 H-BONDS" : "2 H-BONDS";
+        var bondSym = (bVal === 2 || bVal === 3) ? "≡" : "=";
+        var snvFlag = activeBp === snvIndex ? " · SNV MUTATION" : "";
+        bpMsg = (pinnedBp >= 0 ? "[PIN] " : "") + bL1 + bondSym + bL2 + " · " + hb + " · BP " + (activeBp + 1) + snvFlag;
+      } else if (snvIndex >= 0) {
+        bpMsg = "SNV DETECTED AT BP " + (snvIndex + 1) + " · GATK -> VEP";
+      } else {
+        bpMsg = heroMode === "cluster"
+          ? "HOVER OR CLICK A RACK BLADE"
+          : "HOVER BASE PAIR OR NODE · CLICK TO PIN";
+      }
+
+      if (bpMsg !== lastBpText) {
+        lastBpText = bpMsg;
+        var readoutEl = $("#hero-bp-readout");
+        if (readoutEl) readoutEl.textContent = bpMsg;
+      }
+
+      var yawDeg = Math.round(((yaw * 180 / Math.PI) % 360 + 360) % 360);
+      var pitchDeg = Math.round(pitchCurrent * 180 / Math.PI);
+      var rotStateName = heroPaused ? "PAUSED" : rotCfg.name;
+      var rotText = rotStateName + " · YAW " + String(yawDeg).padStart(3, "0") + "° · PITCH " + (pitchDeg >= 0 ? "+" : "") + pitchDeg + "°";
+      if (rotText !== lastRotText) {
+        lastRotText = rotText;
+        var rotEl = $("#hero-rot-readout");
+        if (rotEl) rotEl.textContent = rotText;
       }
 
       hx.globalAlpha = 1;
@@ -982,8 +1343,11 @@
       hoverX = e.clientX - r.left;
       hoverY = e.clientY - r.top;
       if (dragging) {
-        yawOffset += (e.clientX - lastX) * 0.011;
-        pitchOffset = Math.max(-1.2, Math.min(1.2, pitchOffset + (e.clientY - lastY) * 0.008));
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) movedDuringDrag = true;
+        yawOffset += dx * 0.011;
+        dragPitch = Math.max(-1.2, Math.min(1.2, dragPitch + dy * 0.008));
         lastX = e.clientX;
         lastY = e.clientY;
       }
@@ -991,12 +1355,44 @@
     });
     heroCanvas.addEventListener("pointerdown", function (e) {
       dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      heroCanvas.setPointerCapture(e.pointerId);
+      movedDuringDrag = false;
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+      if (heroCanvas.setPointerCapture) heroCanvas.setPointerCapture(e.pointerId);
     });
     ["pointerup", "pointercancel"].forEach(function (ev) {
-      heroCanvas.addEventListener(ev, function () { dragging = false; });
+      heroCanvas.addEventListener(ev, function (e) {
+        if (ev === "pointerup" && dragging && !movedDuringDrag) {
+          // Click-to-pin base pair or cluster rack
+          var r = heroCanvas.getBoundingClientRect();
+          var cxClick = e.clientX - r.left, cyClick = e.clientY - r.top;
+          var clickedRack = -1;
+          rackBoxes.forEach(function (box, idx) {
+            if (cxClick >= box.x && cxClick <= box.x + box.w && cyClick >= box.y && cyClick <= box.y + box.h) clickedRack = idx;
+          });
+          if (clickedRack >= 0) {
+            pinnedRack = pinnedRack === clickedRack ? -1 : clickedRack;
+            pinnedBp = -1;
+          } else if (heroMode !== "cluster") {
+            var hit = -1, dMin = 16;
+            projectedBps.forEach(function (pb) {
+              var d = Math.abs(cyClick - pb.ym);
+              if (cxClick >= Math.min(pb.x1, pb.x2) - 16 && cxClick <= Math.max(pb.x1, pb.x2) + 16 && d < dMin) {
+                dMin = d; hit = pb.idx;
+              }
+            });
+            if (hit >= 0) {
+              pinnedBp = pinnedBp === hit ? -1 : hit;
+              pinnedRack = -1;
+            } else {
+              pinnedBp = -1;
+              pinnedRack = -1;
+            }
+          }
+          drawHero(performance.now());
+        }
+        dragging = false;
+      });
     });
     heroCanvas.addEventListener("pointerleave", function () {
       hoverX = hoverY = -99;
@@ -1006,10 +1402,59 @@
     $$("[data-hero-mode]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         heroMode = btn.dataset.heroMode;
+        pinnedRack = -1;
+        pinnedBp = -1;
         $$("[data-hero-mode]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
         drawHero(performance.now());
       });
     });
+
+    $$("[data-seq-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        seqMode = btn.dataset.seqMode;
+        snvIndex = -1;
+        snvPulse = -1;
+        pinnedBp = -1;
+        $$("[data-seq-mode]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        drawHero(performance.now());
+        showToast("Loaded " + PAYLOADS[seqMode].title + " cluster pipeline");
+      });
+    });
+
+    $$("[data-rot-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        rotMode = btn.dataset.rotMode;
+        dragPitch = 0;
+        if (heroPaused && !prefersReduced) {
+          heroPaused = false;
+          var pb = $("#hero-pause");
+          if (pb) { pb.textContent = "Pause"; pb.setAttribute("aria-pressed", "false"); }
+        }
+        $$("[data-rot-mode]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        drawHero(performance.now());
+      });
+    });
+
+    var snvBtn = $("#hero-snv-btn");
+    if (snvBtn) {
+      snvBtn.addEventListener("click", function () {
+        var payload = PAYLOADS[seqMode] || PAYLOADS.dna;
+        snvIndex = pinnedBp >= 0 ? pinnedBp : Math.floor((snvIndex >= 0 ? (snvIndex + 7) : 13) % payload.seq.length);
+        snvPulse = 0;
+        if (heroMode === "cluster") {
+          heroMode = "bridge";
+          $$("[data-hero-mode]").forEach(function (b) { b.classList.toggle("is-active", b.dataset.heroMode === "bridge"); });
+        }
+        if (heroPaused && !prefersReduced) {
+          heroPaused = false;
+          var pb = $("#hero-pause");
+          if (pb) { pb.textContent = "Pause"; pb.setAttribute("aria-pressed", "false"); }
+        }
+        snvBtn.classList.add("is-active");
+        drawHero(performance.now());
+        showToast("Injected SNV at bp " + (snvIndex + 1) + " -> GATK / VEP");
+      });
+    }
 
     var pauseBtn = $("#hero-pause");
     if (pauseBtn) {
@@ -1022,6 +1467,28 @@
         heroPaused = !heroPaused;
         pauseBtn.textContent = heroPaused ? "Play" : "Pause";
         pauseBtn.setAttribute("aria-pressed", String(heroPaused));
+        drawHero(performance.now());
+      });
+    }
+
+    var resetBtn = $("#hero-reset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        rotMode = "spin";
+        yawOffset = 0;
+        dragPitch = 0;
+        pinnedBp = -1;
+        pinnedRack = -1;
+        snvIndex = -1;
+        snvPulse = -1;
+        if (snvBtn) snvBtn.classList.remove("is-active");
+        $$("[data-rot-mode]").forEach(function (b) { b.classList.toggle("is-active", b.dataset.rotMode === "spin"); });
+        if (!prefersReduced) {
+          heroPaused = false;
+          if (pauseBtn) { pauseBtn.textContent = "Pause"; pauseBtn.setAttribute("aria-pressed", "false"); }
+        }
+        drawHero(performance.now());
+        showToast("Helix rotation & cluster telemetry reset");
       });
     }
 
@@ -1106,11 +1573,11 @@
       sx.clearRect(0, 0, SW, SH);
 
       // Background subtle perspective dots
-      sx.fillStyle = themeCols.muted;
-      sx.globalAlpha = themeCols.dark ? 0.14 : 0.16;
+      sx.fillStyle = themeCols.borderStrong;
+      sx.globalAlpha = themeCols.dark ? 0.45 : 0.55;
       for (var gx = 24; gx < SW; gx += 32) {
         for (var gy = 24; gy < SH; gy += 32) {
-          sx.fillRect(gx, gy, 1.5, 1.5);
+          sx.fillRect(gx, gy, 1.4, 1.4);
         }
       }
 
@@ -1120,13 +1587,13 @@
       var w3 = Math.max(0, 1 - Math.abs(p * 3 - 3) * 1.15);
       var time = prefersReduced ? 0 : t;
 
-      // ACT 0: Sequence Tracks & Variant Calling
+      // ACT 0: Sequence Tracks & Variant Calling (Monochrome reads + Red SNV locus)
       if (w0 > 0.02) {
         sx.save();
         sx.globalAlpha = w0;
         var refY = SH * 0.24;
-        sx.strokeStyle = themeCols.c1;
-        sx.lineWidth = 2.5;
+        sx.strokeStyle = themeCols.text;
+        sx.lineWidth = 2.2;
         sx.beginPath(); sx.moveTo(42, refY); sx.lineTo(SW - 42, refY); sx.stroke();
         sx.fillStyle = themeCols.text;
         sx.font = '11px "JetBrains Mono", monospace';
@@ -1137,23 +1604,22 @@
           for (var seg = 0; seg < 4; seg++) {
             var segX = 46 + ((seg * 135 + row * 48 + (time * 0.025)) % (SW - 165));
             var segW = 62 + hash(row * 7 + seg) * 44;
-            sx.fillStyle = (seg + row) % 3 === 0 ? themeCols.c2 : themeCols.c1;
-            sx.globalAlpha = w0 * 0.35;
+            sx.fillStyle = (seg + row) % 2 === 0 ? themeCols.textSecondary : themeCols.textMuted;
+            sx.globalAlpha = w0 * 0.36;
             sx.fillRect(segX, ry, segW, 12);
             if (Math.abs(segX + segW * 0.5 - SW * 0.56) < 60) {
               sx.globalAlpha = w0;
-              sx.fillStyle = themeCols.c2;
+              sx.fillStyle = themeCols.accent;
               sx.fillRect(SW * 0.56 - 2, ry - 1, 4, 14);
             }
           }
         }
-        // Highlight SNV pileup column
-        sx.globalAlpha = w0 * 0.9;
-        sx.strokeStyle = themeCols.c2;
+        sx.globalAlpha = w0 * 0.92;
+        sx.strokeStyle = themeCols.accent;
         sx.setLineDash([4, 4]);
         sx.strokeRect(SW * 0.56 - 16, refY - 8, 32, 224);
         sx.setLineDash([]);
-        sx.fillStyle = themeCols.c2;
+        sx.fillStyle = themeCols.accent;
         sx.fillText("VCF: SNV PASS", SW * 0.56 + 24, refY + 14);
         sx.restore();
       }
@@ -1173,9 +1639,9 @@
         edges.forEach(function (ed, idx) {
           var a = cols[ed[0]][ed[1]], b = cols[ed[2]][ed[3]];
           var ax = a.x * SW, ay = a.y * SH, bx = b.x * SW, by = b.y * SH, mx = (ax + bx) * 0.5;
-          sx.strokeStyle = themeCols.c1;
-          sx.globalAlpha = w1 * 0.4;
-          sx.lineWidth = 2;
+          sx.strokeStyle = themeCols.borderStrong;
+          sx.globalAlpha = w1 * 0.7;
+          sx.lineWidth = 1.8;
           sx.beginPath(); sx.moveTo(ax, ay); sx.bezierCurveTo(mx, ay, mx, by, bx, by); sx.stroke();
 
           var u = prefersReduced ? 0.5 : (time * 0.0007 + idx * 0.17) % 1;
@@ -1183,23 +1649,23 @@
           var px = inv*inv*inv*ax + 3*inv*inv*u*mx + 3*inv*u*u*mx + u*u*u*bx;
           var py = inv*inv*inv*ay + 3*inv*inv*u*ay + 3*inv*u*u*by + u*u*u*by;
           sx.globalAlpha = w1;
-          sx.fillStyle = themeCols.c2;
-          sx.beginPath(); sx.arc(px, py, 3.5, 0, Math.PI * 2); sx.fill();
+          sx.fillStyle = idx % 2 === 0 ? themeCols.accent : themeCols.text;
+          sx.beginPath(); sx.arc(px, py, 3.4, 0, Math.PI * 2); sx.fill();
         });
 
-        cols.forEach(function (col) {
+        cols.forEach(function (col, cIdx) {
           col.forEach(function (nd, idx) {
             var nx = nd.x * SW, ny = nd.y * SH;
-            // Container pod ring
-            sx.globalAlpha = w1 * 0.6;
-            sx.strokeStyle = themeCols.c3;
+            var isKey = cIdx === 2 && idx === 0;
+            sx.globalAlpha = w1 * 0.65;
+            sx.strokeStyle = isKey ? themeCols.accent : themeCols.textMuted;
             sx.setLineDash([5, 4]);
             sx.beginPath(); sx.arc(nx, ny, 30, time * 0.0005 + idx, time * 0.0005 + idx + Math.PI * 1.6); sx.stroke();
             sx.setLineDash([]);
             sx.globalAlpha = w1;
             sx.fillStyle = themeCols.bg;
-            sx.strokeStyle = themeCols.c1;
-            sx.lineWidth = 2.2;
+            sx.strokeStyle = isKey ? themeCols.accent : themeCols.text;
+            sx.lineWidth = 2;
             sx.beginPath(); sx.arc(nx, ny, 18, 0, Math.PI * 2); sx.fill(); sx.stroke();
             sx.fillStyle = themeCols.text;
             sx.font = '10px "JetBrains Mono", monospace';
@@ -1228,20 +1694,19 @@
             var py = padY + v * hSpan * 0.85 + basin1 + basin2 + wave + 24;
             if (c === 0) sx.moveTo(px, py); else sx.lineTo(px, py);
           }
-          sx.strokeStyle = r % 2 ? themeCols.c1 : themeCols.c2;
-          sx.globalAlpha = w2 * (0.25 + (r / rows) * 0.45);
-          sx.lineWidth = 1.5;
+          sx.strokeStyle = r % 2 ? themeCols.textSecondary : themeCols.borderStrong;
+          sx.globalAlpha = w2 * (0.3 + (r / rows) * 0.45);
+          sx.lineWidth = 1.4;
           sx.stroke();
         }
-        // Adaptive sampling walkers jumping between basins
         var seeds = [[0.3, 0.45], [0.72, 0.56], [0.52, 0.32]];
         seeds.forEach(function (sd, idx) {
           var sxPos = padX + sd[0] * wSpan + (sd[1] - 0.5) * 32 + Math.cos(time * 0.002 + idx * 2) * 14;
           var syPos = padY + sd[1] * hSpan * 0.85 - 16 + Math.sin(time * 0.0025 + idx) * 10;
           sx.globalAlpha = w2;
-          sx.fillStyle = idx === 1 ? themeCols.c2 : themeCols.c1;
-          sx.beginPath(); sx.arc(sxPos, syPos, 6, 0, Math.PI * 2); sx.fill();
-          sx.strokeStyle = themeCols.text;
+          sx.fillStyle = idx === 1 ? themeCols.accent : themeCols.text;
+          sx.beginPath(); sx.arc(sxPos, syPos, 5.5, 0, Math.PI * 2); sx.fill();
+          sx.strokeStyle = idx === 1 ? themeCols.accent : themeCols.textSecondary;
           sx.lineWidth = 1.5;
           sx.beginPath(); sx.arc(sxPos, syPos, 11, 0, Math.PI * 2); sx.stroke();
         });
@@ -1266,11 +1731,12 @@
             var ty = startY + gyi * tileH + 6;
             var tw = tileW - 12, th = tileH - 12;
             var pulse = prefersReduced ? 0.7 : 0.4 + 0.6 * ((Math.sin(time * 0.003 + gxi * 1.4 + gyi * 2.1) + 1) * 0.5);
+            var isHot = (gxi + gyi * 2) % 5 === 0;
 
-            sx.globalAlpha = w3 * 0.85;
+            sx.globalAlpha = w3 * 0.9;
             sx.fillStyle = themeCols.bg;
-            sx.strokeStyle = (gxi + gyi) % 2 === 0 ? themeCols.c1 : themeCols.c2;
-            sx.lineWidth = 1.6;
+            sx.strokeStyle = isHot ? themeCols.accent : themeCols.borderStrong;
+            sx.lineWidth = 1.5;
             sx.beginPath();
             if (typeof sx.roundRect === "function") {
               sx.roundRect(tx, ty, tw, th, 8);
@@ -1281,11 +1747,11 @@
             sx.stroke();
 
             sx.globalAlpha = w3 * pulse;
-            sx.fillStyle = (gxi + gyi) % 2 === 0 ? themeCols.c1 : themeCols.c2;
+            sx.fillStyle = isHot ? themeCols.accent : themeCols.text;
             sx.fillRect(tx + 10, ty + 14, (tw - 20) * pulse, 4);
-            sx.fillStyle = themeCols.muted;
+            sx.fillStyle = themeCols.textSecondary;
             sx.font = '9px "JetBrains Mono", monospace';
-            sx.fillText("NODE 0" + (gyi * gridX + gxi + 1), tx + 10, ty + th - 10);
+            sx.fillText("NODE " + String(gyi * gridX + gxi + 1).padStart(2, "0"), tx + 10, ty + th - 10);
           }
         }
         sx.globalAlpha = w3;
@@ -1494,8 +1960,6 @@
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         var id = entry.target.id;
-        var mood = entry.target.dataset.mood || "hero";
-        root.setAttribute("data-ambient", mood);
         navLinks.forEach(function (a) {
           a.classList.toggle("on", a.getAttribute("href") === "#" + id);
         });

@@ -4,8 +4,8 @@
   "description": "Portfolio of Saurabh Bobade: Nextflow DSL2 pipelines, adaptive molecular dynamics, clinical genomics, and HPC cloud workflows.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#05080d",
-  "theme_color": "#05080d",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
   "icons": [
     {
       "src": "assets/icon-192.png",
