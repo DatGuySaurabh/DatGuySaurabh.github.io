@@ -1,31 +1,18 @@
-# Saurabh Bobade — Portfolio (`DatGuySaurabh.github.io`)
+# Saurabh Bobade
 
-Personal portfolio for **Saurabh Bobade**, Project Engineer at C-DAC Pune specialising in Nextflow DSL2 workflows, adaptive molecular dynamics, clinical genomics, containerisation, and HPC cloud infrastructure.
+Hi, I'm **Saurabh Bobade** — a Project Engineer at **C-DAC, Pune**, working at the intersection of computational biology, genomics, and high-performance computing.
 
-## Stack & Structure
+This is the repository behind my personal portfolio and CV website, where I put together my work on reproducible Nextflow workflows, adaptive molecular dynamics, clinical genomics, and HPC cloud pipelines.
 
-Zero-build, static web platform engineered for instantaneous deployment on GitHub Pages, Vercel, Netlify, or Cloudflare Pages:
+## What You'll Find
 
-- `index.html` — Semantic HTML5 document with OpenGraph metadata, JSON-LD `Person` schema, and anti-FOUC theme bootstrap.
-- `styles.css` — Centralized CSS custom property design system implementing the **Noir** (dark) and **Paper White** (light) Monochrome + Red themes, `Space Grotesk` / `Inter` / `JetBrains Mono` typography, smooth theme transitions, `@starting-style` native `<dialog>` transitions, and `prefers-reduced-motion` accessibility safeguards.
-- `app.js` — System-preference-aware theme manager (`localStorage` + `prefers-color-scheme`), interactive 3D DNA-to-SLURM canvas, 4-act scroll-scrubbed pipeline odyssey, interactive DAG stage explorer, real-time 60+ tool search, and `⌘K` command palette.
-- `assets/` — Custom vector favicon, PNG app icons, and OpenGraph social cover (`og-cover.jpg`).
-- `404.html`, `.nojekyll`, `robots.txt`, `sitemap.xml`, `site.webmanifest` — Production deployment and SEO readiness files.
+- **About & Journey** — My path from MGMU Aurangabad and iHub-Data, IIIT Hyderabad to C-DAC Pune.
+- **Projects & Work** — Case studies and interactive pipeline explorations across genomics, molecular dynamics, and compute infrastructure.
+- **Skills & Tools** — The bioinformatics, container, and cluster tools I work with day to day.
+- **Resume** — You can download my latest CV directly from [Saurabh_Bobade_CV.pdf](Saurabh_Bobade_CV.pdf).
 
-## Local Preview
+## Connect
 
-```sh
-python3 -m http.server 8080
-```
-
-Open `http://localhost:8080` in your browser.
-
-## Deploy to GitHub Pages
-
-Commit and push to the `main` branch of `DatGuySaurabh.github.io`:
-
-```sh
-git add .
-git commit -m "feat: deploy redesigned computational biology portfolio"
-git push cv main
-```
+- **GitHub:** [github.com/DatGuySaurabh](https://github.com/DatGuySaurabh)
+- **LinkedIn:** [linkedin.com/in/saurabh-bobade-00a7861b9](https://www.linkedin.com/in/saurabh-bobade-00a7861b9)
+- **Email:** [saurabhbobade3@gmail.com](mailto:saurabhbobade3@gmail.com)
